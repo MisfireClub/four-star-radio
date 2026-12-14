@@ -1,29 +1,32 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Four Star Radio · Dojo Lo-Fi</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fff7df;background:#181421;font-family:Arial,sans-serif}#scene,body:before,body:after{position:fixed;inset:0;content:"";pointer-events:none}body:before{background:center/cover url(dojo.png)}body:after{background:linear-gradient(#140f1a88,transparent 23%,transparent 55%,#100b1b99 100%),radial-gradient(ellipse at left bottom,#110d1bd9,transparent 49%)}header,main,aside{position:fixed;z-index:1;transition:opacity .4s}header,.row,button,aside{display:flex;align-items:center;gap:14px}header{top:5%;left:5%;right:5%;justify-content:space-between}strong{font-size:clamp(20px,2.6vw,40px);font-style:italic;letter-spacing:-1.4px;font-weight:1000;text-shadow:0 2px 4px #26121c}b{color:#ffaf48}button{border:none;background:#19142199;color:inherit;border-radius:50%;width:46px;height:46px;cursor:pointer;justify-content:center;font:inherit;backdrop-filter:blur(10px)}button:hover{background:#533729}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}main{bottom:6%;left:5%;width:min(425px,90vw)}small{font:bold 12px monospace;letter-spacing:2px;color:#ffbd62}h1{font-size:clamp(32px,4vw,56px);letter-spacing:-1.8px;margin:7px 0 12px;line-height:1.07}#play{background:#ffad43;color:#241827;width:62px;height:62px}#play svg{width:28px;height:28px}input{accent-color:#ffaf48;width:100%;margin:0;height:22px;cursor:pointer}time{font:13px monospace}#bar{margin-bottom:14px}#queue{margin-left:auto;width:auto;border-radius:35px;padding:0 17px;gap:8px;font-weight:bold;font-size:14px}aside{right:5%;bottom:6%;height:62px}dialog{background:#1d1823f7;border:1px solid #ffffff30;color:inherit;border-radius:22px;width:min(400px,92vw);padding:22px}dialog::backdrop{background:#10091e66}dialog button{width:100%;border-radius:12px;background:transparent;justify-content:start;padding:0 12px}dialog span{margin-left:auto;font:12px monospace}.active{color:#ffb84b;background:#ffffff10}.hidden header,.hidden main,.hidden aside{opacity:0;pointer-events:none}i{position:absolute;width:4px;height:4px;background:#ffec95;box-shadow:0 0 9px 2px #ffb439;border-radius:100%;animation:rise 14s infinite linear;opacity:0}@keyframes rise{25%,70%{opacity:.85}100%{transform:translate(9vw,-33vh)}}@media(max-width:720px){body:before{background-position:78% center}aside{top:14%;bottom:auto}header .row{gap:6px}body:after{background:linear-gradient(#120d2077,transparent 26%,transparent 56%,#120d20ef)}.row{gap:8px}#queue{padding:0 12px}}@media(max-height:500px){main{bottom:3%}h1{font-size:30px}#bar{margin-bottom:4px}aside{display:none}}@media(prefers-reduced-motion:reduce){i{display:none}}
+dialog{max-height:85dvh;padding-top:0}dialog .row{position:sticky;top:0;background:#1d1823;z-index:2;padding:8px 0}dialog button{font-size:14px}h1{font-size:clamp(28px,3.6vw,48px)}@media(max-width:440px){dialog{padding:0 10px 12px}dialog button{font-size:13px;gap:7px;padding:0 6px}small{letter-spacing:1px}}
 </style>
 <div id=scene></div>
 <header><strong>FOUR <b>STAR</b> RADIO</strong><div class=row><button id=hide aria-label="Hide controls. Tap anywhere to restore"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id=full aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button></div></header>
 <main><small id=info></small><h1></h1><div class=row id=bar><time id=now>0:00</time><input type=range id=seek min=0 max=1000 value=0 aria-label="Seek"><time id=end></time></div>
 <div class=row><button id=prev aria-label=Previous><svg viewBox="0 0 24 24"><path d="M5 5V19M19 5L9 12L19 19Z" fill="currentColor"/></svg></button><button id=play aria-label=Play></button><button id=next aria-label=Next><svg viewBox="0 0 24 24"><path d="M19 5V19M5 5L15 12L5 19Z" fill="currentColor"/></svg></button><button id=queue><svg viewBox="0 0 24 24"><path d="M3 6H20M3 12H16M3 18H12"/></svg>Tracks</button></div></main>
 <aside><button id=mute aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></aside>
-<dialog><div class=row><small>STATION PLAYLIST</small><button style="margin-left:auto;width:44px;font-size:25px" aria-label=Close onclick="this.closest('dialog').close()">×</button></div></dialog>
+<dialog><div class=row><small>STATION PLAYLIST · 19 TRACKS</small><button style="margin-left:auto;width:44px;font-size:25px" aria-label=Close onclick="this.closest('dialog').close()">×</button></div></dialog>
 <audio preload=auto src="0.m4a"></audio>
 <script>
-const $=s=>document.querySelector(s),a=$('audio'),d=$('dialog'),names=['Nimbus at Dusk','Capsule Cruise','Senzu Break','West City Lights','Gravity Room','Namek Nights','Last Wish'],bpm=[74,81,70,77,84,68,76],fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const $=s=>document.querySelector(s),a=$('audio'),d=$('dialog'),names=['Nimbus at Dusk','Capsule Cruise','Senzu Break','West City Lights','Gravity Room','Namek Nights','Last Wish',"Kame House Sunrise", "Training with King Kai", "Snake Way", "Capsule Corp After Hours", "Rain Over West City", "Sunset on Namek", "Hyperbolic Time Chamber", "Senzu and Coffee", "Shenron’s Dream", "Saiyan Sunset", "Other World", "Peace After Battle"],bpm=[74,81,70,77,84,68,76,72, 80, 67, 78, 70, 74, 66, 81, 69, 76, 65, 71],fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+const duration=i=>[103, 94, 109, 99, 91, 112, 101, 160, 144, 171, 147, 164, 155, 174, 142, 166, 151, 177, 162][i],num=i=>String(i+1).padStart(2,'0')
 let n=0
-const buttons=names.map((name,i)=>{const b=document.createElement('button');b.innerHTML='<b>0'+(i+1)+'</b>'+name+'<span>'+fmt(7680/bpm[i])+'</span>';b.onclick=()=>{d.close();load(i)};d.append(b);return b})
+const buttons=names.map((name,i)=>{
+const b=document.createElement('button');b.innerHTML='<b>'+num(i)+'</b>'+name+'<span>'+fmt(duration(i))+'</span>';b.onclick=()=>{d.close();load(i)};d.append(b);return b})
 function draw(){
-$('h1').textContent=names[n];$('#info').textContent='DOJO LO-FI   /   0'+(n+1)+'   •   '+bpm[n]+' BPM'
-$('#end').textContent=fmt(7680/bpm[n]);buttons.forEach((b,i)=>b.classList.toggle('active',n===i))
+$('h1').textContent=names[n];$('#info').textContent='DOJO LO-FI'+'  /  '+num(n)+'   •   '+bpm[n]+' BPM'
+$('#end').textContent=fmt(duration(n));buttons.forEach((b,i)=>b.classList.toggle('active',n===i))
 $('#play').innerHTML='<svg viewBox="0 0 24 24"><path fill="currentColor" d="'+(a.paused?'M7 4L20 12L7 20Z':'M6 5H9V19H6ZM15 5H18V19H15Z')+'"/></svg>';$('#play').ariaLabel=a.paused?'Play':'Pause'}
 function start(){a.play().catch(e=>{if(e.name!='AbortError')$('#info').textContent='Tap play to retry'})}
-function load(i){n=(i+7)%7;a.src=n+'.m4a';draw();start()}
+function load(i){n=(i+names.length)%names.length;a.src=n+'.m4a';draw();start()}
 a.onplay=a.onpause=draw;a.onended=$('#next').onclick=()=>load(n+1);$('#prev').onclick=()=>load(n-1);$('#play').onclick=()=>a.paused?start():a.pause()
 a.ontimeupdate=()=>{$('#now').textContent=fmt(a.currentTime);$('#seek').value=1000*a.currentTime/(a.duration||1)}
 $('#seek').oninput=e=>{if(a.duration)a.currentTime=a.duration*e.target.value/1000}
 $('#mute').onclick=()=>{a.muted=!a.muted;$('#mute').style.opacity=a.muted?.5:1;$('#mute').style.background=a.muted?'#a53d20':''}
-$('#queue').onclick=()=>d.showModal()
+$('#queue').onclick=()=>{d.showModal();buttons[n].scrollIntoView({block:'center'})}
 $('#hide').onclick=e=>{e.stopPropagation();document.body.classList.add('hidden')}
 document.onclick=()=>document.body.classList.remove('hidden')
 if(!document.fullscreenEnabled)$('#full').hidden=true,$('#full').style.display='none'
